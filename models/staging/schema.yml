@@ -1,0 +1,126 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw Baseball Savant pitch-tracking and catcher leaderboard tables loaded into DuckDB."
+    tables:
+      - name: raw_statcast_pitches
+        description: "Multi-season Statcast pitch-level CSV rows (2021-2026 regular season)."
+        columns:
+          - name: game_pk
+            tests:
+              - not_null
+          - name: at_bat_number
+            tests:
+              - not_null
+          - name: pitch_number
+            tests:
+              - not_null
+          - name: fielder_2
+            description: "MLBAM player ID of the catcher on the pitch."
+          - name: pitcher
+            tests:
+              - not_null
+          - name: batter
+            tests:
+              - not_null
+
+      - name: raw_catcher_framing
+        description: "Baseball Savant Catcher Framing leaderboard CSV (pulled per year)."
+        columns:
+          - name: id
+            tests:
+              - not_null
+
+      - name: raw_catcher_blocking
+        description: "Baseball Savant Catcher Blocking leaderboard CSV (pulled per year)."
+        columns:
+          - name: player_id
+            tests:
+              - not_null
+          - name: start_year
+            tests:
+              - not_null
+
+      - name: raw_catcher_poptime
+        description: "Baseball Savant Catcher Pop Time leaderboard CSV (pulled per year)."
+        columns:
+          - name: entity_id
+            tests:
+              - not_null
+
+      - name: raw_catcher_stance
+        description: "Baseball Savant Catcher Stance (knee-down vs. traditional) leaderboard CSV (split by year)."
+        columns:
+          - name: id
+            description: "MLBAM player ID on the Catcher Stance CSV."
+            tests:
+              - not_null
+          - name: year
+            tests:
+              - not_null
+
+      - name: raw_abs_challenges
+        description: "Baseball Savant 2026 ABS Challenge System leaderboard CSV (catcher view)."
+        columns:
+          - name: entity_name
+            tests:
+              - not_null
+
+models:
+  - name: stg_statcast_pitches
+    description: >
+      Cleaned pitch-level Statcast events with typed keys, pitch-outcome flags,
+      and normalized pre-2026 (front-of-plate) vs. 2026+ (middle-of-plate ABS)
+      strike-zone coordinates.
+    columns:
+      - name: pitch_uid
+        description: "Surrogate primary key: game_pk || '-' || at_bat_number || '-' || pitch_number."
+        tests:
+          - unique
+          - not_null
+      - name: game_pk
+        tests:
+          - not_null
+      - name: season
+        tests:
+          - not_null
+      - name: catcher_id
+        description: "Typed integer MLBAM player ID for the catcher (fielder_2)."
+        tests:
+          - not_null
+      - name: pitcher_id
+        tests:
+          - not_null
+      - name: batter_id
+        tests:
+          - not_null
+      - name: zone_reference_plane
+        description: "Indicates whether plate_x/plate_z/sz_top/sz_bot reflect front_of_plate (<=2025) or middle_of_plate_abs (>=2026)."
+        tests:
+          - accepted_values:
+              values: ['front_of_plate', 'middle_of_plate_abs']
+      - name: is_called_take
+        description: "Boolean flag for non-swinging pitches resulting in a called ball or called strike."
+        tests:
+          - not_null
+      - name: is_called_strike
+        description: "1 if called strike, 0 if called ball, NULL on swings/HBPs/pitchouts."
+
+  - name: stg_catcher_leaderboards
+    description: >
+      Unified catcher-season staging table joining framing, blocking, pop time,
+      stance usage, and 2026 ABS challenge metrics on (catcher_id, season).
+    columns:
+      - name: catcher_season_uid
+        description: "Surrogate primary key: catcher_id || '-' || season."
+        tests:
+          - unique
+          - not_null
+      - name: catcher_id
+        tests:
+          - not_null
+      - name: season
+        tests:
+          - not_null

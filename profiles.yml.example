@@ -1,0 +1,10 @@
+catcher_valuation:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/catcher_eval.duckdb
+      threads: 1
+      settings:
+        memory_limit: '2GB'
+        preserve_insertion_order: false

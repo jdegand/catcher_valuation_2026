@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: mart_pitch_takes
+    description: "Called-take modeling table with normalized strike-zone geometry, RE288 leverage, and pitcher volatility."
+    columns:
+      - name: pitch_uid
+        tests:
+          - unique
+          - not_null
+      - name: catcher_id
+        tests:
+          - not_null
+      - name: is_called_strike
+        tests:
+          - not_null
+
+  - name: mart_catcher_season_value
+    description: "Integrated 2021-2026 catcher-season defensive value table combining Savant leaderboards and Statcast workload."
+    columns:
+      - name: catcher_season_uid
+        tests:
+          - unique
+          - not_null
+      - name: catcher_id
+        tests:
+          - not_null
+      - name: season
+        tests:
+          - not_null
+
+  - name: mart_stance_fatigue_splits
+    description: "Monthly catcher workload and defensive decay metrics paired with knee-down stance usage."
+    columns:
+      - name: catcher_month_uid
+        tests:
+          - unique
+          - not_null
+      - name: catcher_id
+        tests:
+          - not_null

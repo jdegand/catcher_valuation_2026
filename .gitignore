@@ -1,0 +1,29 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Environment variables & local secrets
+.env
+
+# dbt build artifacts, logs, & local user telemetry
+target/
+dbt_packages/
+logs/
+.user.yml
+profiles.yml
+
+# Local DuckDB databases & raw downloaded data
+data/*.duckdb
+data/*.duckdb.wal
+data/raw/*
+!data/raw/.gitkeep
+
+# OS & editor clutter
+.DS_Store
+.vscode/
+.idea/
