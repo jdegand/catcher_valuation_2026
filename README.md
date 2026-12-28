@@ -101,3 +101,13 @@ python scripts/03_bullpen_steals.py
 python scripts/04_stance_durability.py
 python scripts/05_variance_report.py
 ```
+
+### (Optional) Run Sequential Prefect Workflow
+
+```bash
+# Full end-to-end run (ingest -> dbt build -> models)
+python flow.py
+
+# Reuse existing DuckDB raw tables (dbt build -> models)
+python flow.py --skip-ingest
+```
