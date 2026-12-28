@@ -101,33 +101,62 @@ def load_shadow_takes() -> tuple[pd.DataFrame, float]:
         if total_eligible == 0:
             raise RuntimeError("0 eligible shadow-zone called takes found in main_marts.mart_pitch_takes.")
 
-        sample_clause = ""
         if total_eligible > MAX_TOTAL_ROWS:
-            sample_clause = f"USING SAMPLE reservoir({MAX_TOTAL_ROWS} ROWS) REPEATABLE (42)"
+            query = f"""
+                WITH ordered_takes AS (
+                    SELECT
+                        pitch_uid,
+                        CAST(season AS SMALLINT) AS season,
+                        CAST(catcher_id AS INTEGER) AS catcher_id,
+                        COALESCE(NULLIF(TRIM(catcher_name), ''), 'Unknown (' || CAST(catcher_id AS VARCHAR) || ')') AS catcher_name,
+                        zone_reference_plane,
+                        pitcher_hand,
+                        batter_stand,
+                        pitcher_role,
+                        CAST(balls AS TINYINT) AS balls,
+                        CAST(strikes AS TINYINT) AS strikes,
+                        CAST(norm_x AS FLOAT) AS norm_x,
+                        CAST(norm_z AS FLOAT) AS norm_z,
+                        CAST(signed_edge_distance_in AS FLOAT) AS signed_edge_distance_in,
+                        CAST(release_speed AS FLOAT) AS release_speed,
+                        CAST(call_flip_run_swing AS FLOAT) AS call_flip_run_swing,
+                        CAST(abs_breakeven_overturn_prob AS FLOAT) AS abs_breakeven_overturn_prob,
+                        CAST(is_geometric_strike AS TINYINT) AS is_geometric_strike,
+                        CAST(is_called_strike AS TINYINT) AS is_called_strike
+                    FROM main_marts.mart_pitch_takes
+                    {base_where}
+                    ORDER BY pitch_uid
+                )
+                SELECT * EXCLUDE (pitch_uid)
+                FROM ordered_takes
+                USING SAMPLE reservoir({MAX_TOTAL_ROWS} ROWS) REPEATABLE (42)
+                ORDER BY pitch_uid
+            """
+        else:
+            query = f"""
+                SELECT
+                    CAST(season AS SMALLINT) AS season,
+                    CAST(catcher_id AS INTEGER) AS catcher_id,
+                    COALESCE(NULLIF(TRIM(catcher_name), ''), 'Unknown (' || CAST(catcher_id AS VARCHAR) || ')') AS catcher_name,
+                    zone_reference_plane,
+                    pitcher_hand,
+                    batter_stand,
+                    pitcher_role,
+                    CAST(balls AS TINYINT) AS balls,
+                    CAST(strikes AS TINYINT) AS strikes,
+                    CAST(norm_x AS FLOAT) AS norm_x,
+                    CAST(norm_z AS FLOAT) AS norm_z,
+                    CAST(signed_edge_distance_in AS FLOAT) AS signed_edge_distance_in,
+                    CAST(release_speed AS FLOAT) AS release_speed,
+                    CAST(call_flip_run_swing AS FLOAT) AS call_flip_run_swing,
+                    CAST(abs_breakeven_overturn_prob AS FLOAT) AS abs_breakeven_overturn_prob,
+                    CAST(is_geometric_strike AS TINYINT) AS is_geometric_strike,
+                    CAST(is_called_strike AS TINYINT) AS is_called_strike
+                FROM main_marts.mart_pitch_takes
+                {base_where}
+                ORDER BY pitch_uid
+            """
 
-        query = f"""
-            SELECT
-                CAST(season AS SMALLINT) AS season,
-                CAST(catcher_id AS INTEGER) AS catcher_id,
-                COALESCE(NULLIF(TRIM(catcher_name), ''), 'Unknown (' || CAST(catcher_id AS VARCHAR) || ')') AS catcher_name,
-                zone_reference_plane,
-                pitcher_hand,
-                batter_stand,
-                pitcher_role,
-                CAST(balls AS TINYINT) AS balls,
-                CAST(strikes AS TINYINT) AS strikes,
-                CAST(norm_x AS FLOAT) AS norm_x,
-                CAST(norm_z AS FLOAT) AS norm_z,
-                CAST(signed_edge_distance_in AS FLOAT) AS signed_edge_distance_in,
-                CAST(release_speed AS FLOAT) AS release_speed,
-                CAST(call_flip_run_swing AS FLOAT) AS call_flip_run_swing,
-                CAST(abs_breakeven_overturn_prob AS FLOAT) AS abs_breakeven_overturn_prob,
-                CAST(is_geometric_strike AS TINYINT) AS is_geometric_strike,
-                CAST(is_called_strike AS TINYINT) AS is_called_strike
-            FROM main_marts.mart_pitch_takes
-            {base_where}
-            {sample_clause}
-        """
         df = con.execute(query).df()
     finally:
         con.close()

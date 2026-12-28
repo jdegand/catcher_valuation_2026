@@ -3,7 +3,7 @@
 ## Executive Summary
 
 - **Elite-vs.-Median Defensive Spread Compression:** Among qualified catchers (`>= 500` exposure pitches), the 90th-vs.-50th percentile spread in composite defensive runs compressed from **7.77 runs** (2021–2025 average) to **6.07 runs** in 2026 as Automated Ball-Strike (ABS) challenges clipped high-leverage missed calls.
-- **Framing Remains Valuable—With Smaller Tails:** While 2026 middle-of-plate ABS challenges compressed the 90th-vs.-50th percentile framing spread by 33% (from **3.05** to **2.05 runs / 1k shadow takes**), top receivers still generate +3.0 to +4.6 reliability-adjusted runs per 1,000 shadow takes on unchallenged borderline pitches.
+- **Framing Remains Valuable—With Smaller Tails:** While 2026 middle-of-plate ABS challenges compressed the 90th-vs.-50th percentile framing spread by 33% (from **3.09** to **2.01 runs / 1k shadow takes**), top receivers still generate +3.0 to +4.6 reliability-adjusted runs per 1,000 shadow takes on unchallenged borderline pitches.
 - **Blocking & Throwing Gain Relative Share:** Because ABS challenges cannot overturn balls in the dirt or stolen bases, staff-context-adjusted blocking and sub-1.95s pop-time mechanics account for a larger share of non-replaceable catcher defense in 2026.
 
 ## Actionable On-Field & Front-Office Recommendations
@@ -16,12 +16,12 @@
 
 | Season | Qualified Catchers | Total Def. Runs Spread | Framing/1k Spread | Staff-Adj. Blocking/1k Spread | ABS Challenge Runs Spread |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 2021 | 82 | 7.10 | 2.46 | 0.92 | 0.00 |
-| 2022 | 84 | 7.80 | 2.71 | 0.56 | 0.00 |
-| 2023 | 77 | 9.14 | 3.06 | 0.62 | 0.00 |
-| 2024 | 79 | 8.87 | 3.19 | 0.54 | 0.00 |
+| 2021 | 82 | 7.10 | 2.51 | 0.92 | 0.00 |
+| 2022 | 84 | 7.80 | 2.68 | 0.56 | 0.00 |
+| 2023 | 77 | 9.14 | 3.30 | 0.62 | 0.00 |
+| 2024 | 79 | 8.87 | 3.12 | 0.54 | 0.00 |
 | 2025 | 78 | 5.96 | 3.85 | 0.51 | 0.00 |
-| 2026 | 88 | 6.07 | 2.05 | 0.68 | 1.68 |
+| 2026 | 88 | 6.07 | 2.01 | 0.68 | 1.68 |
 
 ## Annual #1 Defensive Catcher by Season (2021–2026)
 
