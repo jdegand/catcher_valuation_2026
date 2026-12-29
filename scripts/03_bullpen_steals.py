@@ -93,6 +93,7 @@ def load_season_value() -> pd.DataFrame:
         FROM main_marts.mart_catcher_season_value
         WHERE catcher_id IS NOT NULL
           AND season IS NOT NULL
+        ORDER BY season, catcher_id
     """
     try:
         verify_mart_schema(con)
@@ -256,7 +257,12 @@ def evaluate_throwing_and_steals(df: pd.DataFrame) -> pd.DataFrame:
 
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
     out_csv = TABLES_DIR / "bullpen_steals_catcher_summary.csv"
-    df.sort_values(["season", "shrunk_oof_staff_ctx_residual_per_1k"], ascending=[False, False], inplace=True)
+    df.sort_values(
+        ["season", "shrunk_oof_staff_ctx_residual_per_1k", "catcher_id"],
+        ascending=[False, False, True],
+        na_position="last",
+        inplace=True,
+    )
     df.to_csv(out_csv, index=False)
     print(f"[OUT] Saved staff-context blocking & throwing table -> {out_csv}")
 
