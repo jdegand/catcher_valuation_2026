@@ -58,6 +58,7 @@ def load_integrated_catcher_value() -> pd.DataFrame:
         FROM main_marts.mart_catcher_season_value
         WHERE catcher_id IS NOT NULL
           AND season IS NOT NULL
+        ORDER BY season, catcher_id
     """
     try:
         df = con.execute(query).df()
@@ -233,12 +234,12 @@ def write_scouting_brief(df: pd.DataFrame, spread_df: pd.DataFrame) -> None:
 
     top_2026 = (
         qual[qual["season"] == 2026]
-        .sort_values("savant_total_defensive_runs", ascending=False)
+        .sort_values(["savant_total_defensive_runs", "catcher_id"], ascending=[False, True])
         .head(5)
     )
 
     annual_leaders = (
-        qual.sort_values(["season", "savant_total_defensive_runs"], ascending=[True, False])
+        qual.sort_values(["season", "savant_total_defensive_runs", "catcher_id"], ascending=[True, False, True])
         .groupby("season", as_index=False)
         .head(1)
     )

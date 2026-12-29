@@ -86,6 +86,7 @@ def load_stance_fatigue() -> pd.DataFrame:
         WHERE catcher_id IS NOT NULL
           AND season IS NOT NULL
           AND game_month BETWEEN 3 AND 10
+        ORDER BY season, catcher_id, game_month
     """
     try:
         verify_mart_schema(con)
@@ -189,6 +190,7 @@ def analyze_stance_tradeoffs_and_fatigue(df: pd.DataFrame) -> pd.DataFrame:
             FROM main_marts.mart_catcher_season_value
             WHERE stance_pitches >= ?
               AND knee_down_pct IS NOT NULL
+            ORDER BY season, catcher_id
             """,
             [MIN_STANCE_PITCHES],
         ).df()
@@ -218,6 +220,7 @@ def analyze_stance_tradeoffs_and_fatigue(df: pd.DataFrame) -> pd.DataFrame:
 
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
     out_csv = TABLES_DIR / "stance_fatigue_monthly_summary.csv"
+    sub.sort_values(["season", "catcher_id", "game_month"], inplace=True)
     sub.to_csv(out_csv, index=False)
     print(f"\n[OUT] Saved monthly stance & fatigue table -> {out_csv}")
     return sub
