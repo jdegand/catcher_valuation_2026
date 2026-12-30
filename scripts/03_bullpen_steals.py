@@ -301,7 +301,7 @@ def plot_staff_volatility_blocking(df: pd.DataFrame) -> None:
         print("[WARN] No qualified blocking rows to plot.")
         return
 
-    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.2))
+    _, axes = plt.subplots(1, 3, figsize=(16.5, 5.2))
     sns.set_style("whitegrid")
 
     seasons_sorted = sorted(sub["season"].unique())

@@ -234,7 +234,7 @@ def plot_stance_fatigue_curves(sub: pd.DataFrame) -> None:
         print("[WARN] No classified stance rows available for plotting.")
         return
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.4))
+    _, axes = plt.subplots(1, 2, figsize=(13.5, 5.4))
     sns.set_style("whitegrid")
 
     # Panel 1: Binned cumulative workload vs. within-season shadow strike rate delta
