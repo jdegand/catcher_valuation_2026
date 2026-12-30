@@ -248,7 +248,7 @@ def download_one(
                 f"in {elapsed:.1f}s ({speed:.2f} MiB/s)"
             )
 
-        except (requests.RequestException, OSError, ValueError) as exc:
+        except (OSError, ValueError) as exc:
             tmp_path.unlink(missing_ok=True)
 
             if attempt == retries:
