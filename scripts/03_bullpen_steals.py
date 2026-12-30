@@ -168,7 +168,7 @@ def model_staff_context_blocking(df: pd.DataFrame) -> pd.DataFrame:
 
     # Include season fixed effects alongside continuous staff context features
     season_dummies = pd.get_dummies(sub["season"], prefix="yr", drop_first=True, dtype=np.float32)
-    X_raw = np.hstack([sub[staff_cols].to_numpy(dtype=np.float32), season_dummies.to_numpy(dtype=np.float32)])
+    x_raw = np.hstack([sub[staff_cols].to_numpy(dtype=np.float32), season_dummies.to_numpy(dtype=np.float32)])
     y = sub["raw_blocking_runs_per_1k"].to_numpy(dtype=np.float32)
     weights = sub["blocking_opps"].to_numpy(dtype=np.float32)
     groups = sub["catcher_id"].to_numpy(dtype=np.int32)
@@ -183,32 +183,32 @@ def model_staff_context_blocking(df: pd.DataFrame) -> pd.DataFrame:
     oof_expected_weighted = np.empty(len(sub), dtype=np.float32)
     oof_expected_unweighted = np.empty(len(sub), dtype=np.float32)
 
-    for fold_idx, (train_idx, val_idx) in enumerate(gkf.split(X_raw, y, groups), start=1):
+    for fold_idx, (train_idx, val_idx) in enumerate(gkf.split(x_raw, y, groups), start=1):
         missing_seasons = set(seasons_vec[val_idx]) - set(seasons_vec[train_idx])
         if missing_seasons:
             print(f"[WARN] Fold {fold_idx}: validation seasons {sorted(missing_seasons)} absent from training fold.")
 
         scaler = StandardScaler()
-        X_tr = scaler.fit_transform(X_raw[train_idx])
-        X_va = scaler.transform(X_raw[val_idx])
+        x_tr = scaler.fit_transform(x_raw[train_idx])
+        x_va = scaler.transform(x_raw[val_idx])
 
         # Opportunity-weighted fit targets exposure-weighted league expectation
         ridge_w = Ridge(alpha=5.0)
-        ridge_w.fit(X_tr, y[train_idx], sample_weight=weights[train_idx])
-        oof_expected_weighted[val_idx] = ridge_w.predict(X_va)
+        ridge_w.fit(x_tr, y[train_idx], sample_weight=weights[train_idx])
+        oof_expected_weighted[val_idx] = ridge_w.predict(x_va)
 
         # Unweighted fit for OOF rank-sensitivity comparison
         ridge_u = Ridge(alpha=5.0)
-        ridge_u.fit(X_tr, y[train_idx])
-        oof_expected_unweighted[val_idx] = ridge_u.predict(X_va)
+        ridge_u.fit(x_tr, y[train_idx])
+        oof_expected_unweighted[val_idx] = ridge_u.predict(x_va)
 
     oof_res_weighted = y - oof_expected_weighted
     oof_res_unweighted = y - oof_expected_unweighted
     rank_corr = spearmanr(oof_res_weighted, oof_res_unweighted).statistic
 
     scaler_full = StandardScaler()
-    X_full = scaler_full.fit_transform(X_raw)
-    ridge_full = Ridge(alpha=5.0).fit(X_full, y, sample_weight=weights)
+    x_full = scaler_full.fit_transform(x_raw)
+    ridge_full = Ridge(alpha=5.0).fit(x_full, y, sample_weight=weights)
     coef_str = ", ".join(
         f"{name}={coef:+.3f}" for name, coef in zip(staff_cols, ridge_full.coef_[: len(staff_cols)])
     )

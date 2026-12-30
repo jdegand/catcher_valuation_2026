@@ -227,7 +227,7 @@ def fit_called_strike_model(df: pd.DataFrame) -> pd.DataFrame:
             "No pre-2025 training seasons (season <= 2024) found; aborting to prevent temporal leakage."
         )
 
-    X_train = df.loc[train_mask, feature_cols].to_numpy(dtype=np.float32)
+    x_train = df.loc[train_mask, feature_cols].to_numpy(dtype=np.float32)
     y_train = df.loc[train_mask, "is_called_strike"].to_numpy(dtype=np.int8)
 
     if len(np.unique(y_train)) < 2:
@@ -241,15 +241,15 @@ def fit_called_strike_model(df: pd.DataFrame) -> pd.DataFrame:
         l2_regularization=1.0,
         random_state=42,
     )
-    model.fit(X_train, y_train)
-    del X_train, y_train
+    model.fit(x_train, y_train)
+    del x_train, y_train
     gc.collect()
 
     val_mask = df["season"] == 2025
     if val_mask.any():
-        X_val = df.loc[val_mask, feature_cols].to_numpy(dtype=np.float32)
+        x_val = df.loc[val_mask, feature_cols].to_numpy(dtype=np.float32)
         y_val = df.loc[val_mask, "is_called_strike"].to_numpy(dtype=np.int8)
-        val_probs = model.predict_proba(X_val)[:, 1]
+        val_probs = model.predict_proba(x_val)[:, 1]
         brier = brier_score_loss(y_val, val_probs)
 
         if len(np.unique(y_val)) == 2:
@@ -264,7 +264,7 @@ def fit_called_strike_model(df: pd.DataFrame) -> pd.DataFrame:
                 f"[MODEL] 2025 Holdout Validation ({len(y_val):,} pitches, single class) -> "
                 f"Brier: {brier:.4f} | LogLoss/AUC skipped"
             )
-        del X_val, y_val, val_probs
+        del x_val, y_val, val_probs
         gc.collect()
     else:
         print("[WARN] No 2025 holdout rows available for out-of-time validation.")
