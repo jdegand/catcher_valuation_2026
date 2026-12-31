@@ -154,7 +154,7 @@ def plot_variance_compression(df: pd.DataFrame, spread_df: pd.DataFrame) -> None
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     qual = df[df["season_exposure_pitches"] >= MIN_EXPOSURE_PITCHES].copy()
 
-    fig, axes = plt.subplots(1, 2, figsize=(14.0, 5.5))
+    _, axes = plt.subplots(1, 2, figsize=(14.0, 5.5))
     sns.set_style("whitegrid")
 
     # Panel 1: 90th-50th percentile spread trend by season

@@ -274,8 +274,8 @@ def fit_called_strike_model(df: pd.DataFrame) -> pd.DataFrame:
     chunk_size = 150_000
     for start in range(0, len(df), chunk_size):
         end = min(start + chunk_size, len(df))
-        X_chunk = df.iloc[start:end][feature_cols].to_numpy(dtype=np.float32)
-        probs[start:end] = model.predict_proba(X_chunk)[:, 1]
+        x_chunk = df.iloc[start:end][feature_cols].to_numpy(dtype=np.float32)
+        probs[start:end] = model.predict_proba(x_chunk)[:, 1]
 
     df["expected_cs_prob"] = probs
     df["cs_above_expected"] = (df["is_called_strike"].astype("float32") - df["expected_cs_prob"]).astype("float32")
